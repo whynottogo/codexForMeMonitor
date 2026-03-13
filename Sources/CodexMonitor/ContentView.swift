@@ -183,14 +183,14 @@ struct ContentView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("轮询间隔")
+                    Text("刷新间隔")
                         .foregroundStyle(theme.primaryText)
                     Spacer()
-                    Text("\(Int(store.pollIntervalSeconds))s")
+                    Text("\(Int(store.pollIntervalSeconds))秒")
                         .foregroundStyle(theme.secondaryText)
                 }
 
-                Slider(value: $store.pollIntervalSeconds, in: 30 ... 3600, step: 30)
+                Slider(value: $store.pollIntervalSeconds, in: 120 ... 3600, step: 30)
                     .tint(theme.sliderTint)
 
                 HStack(spacing: 12) {
@@ -216,6 +216,10 @@ struct ContentView: View {
                         .labelsHidden()
                     }
                 }
+
+                Text("只有在时间段内才会自动刷新，也可以手动点击最上面的刷新按钮")
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(theme.secondaryText)
             }
             .font(.system(size: 12, weight: .medium, design: .rounded))
 

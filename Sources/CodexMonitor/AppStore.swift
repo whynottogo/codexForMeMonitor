@@ -4,6 +4,7 @@ import Foundation
 import Security
 
 private let appleInterfaceThemeChangedNotification = Notification.Name("AppleInterfaceThemeChangedNotification")
+private let pollIntervalRange: ClosedRange<Double> = 120 ... 3600
 
 struct SummaryEnvelope: Decodable {
     let message: String?
@@ -233,7 +234,7 @@ final class AppStore: NSObject, ObservableObject {
 
     func bootstrap() async {
         let config = configStore.load()
-        pollIntervalSeconds = config.pollIntervalSeconds.clamped(to: 30 ... 3600)
+        pollIntervalSeconds = config.pollIntervalSeconds.clamped(to: pollIntervalRange)
         openLoginOnAuthFailure = config.openLoginOnAuthFailure
         showTodayBalanceInMenuBar = config.showTodayBalanceInMenuBar
         pollWindowStart = dateForMinutes(config.pollWindowStartMinutes)
@@ -273,7 +274,7 @@ final class AppStore: NSObject, ObservableObject {
             captureStatus = "正在使用手动填写的 authorization"
         }
 
-        pollIntervalSeconds = pollIntervalSeconds.clamped(to: 30 ... 3600)
+        pollIntervalSeconds = pollIntervalSeconds.clamped(to: pollIntervalRange)
         configStore.save(
             AppConfig(
                 pollIntervalSeconds: pollIntervalSeconds,
@@ -386,7 +387,7 @@ final class AppStore: NSObject, ObservableObject {
 
     private func restartPolling() {
         pollTask?.cancel()
-        let interval = pollIntervalSeconds.clamped(to: 30 ... 3600)
+        let interval = pollIntervalSeconds.clamped(to: pollIntervalRange)
         pollTask = Task { [weak self] in
             guard let self else { return }
             while !Task.isCancelled {
