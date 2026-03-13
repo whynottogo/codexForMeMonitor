@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Codex Monitor Bridge",
+  "version": "0.1.0",
+  "description": "Capture Codex authorization header from summary requests and forward it to the local Codex Monitor app.",
+  "permissions": [
+    "webRequest"
+  ],
+  "host_permissions": [
+    "https://codex-for.me/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
