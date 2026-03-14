@@ -1,7 +1,10 @@
-const SUMMARY_URL = 'https://codex-for.me/web/api/v1/users/summary';
-const BRIDGE_URL = 'http://127.0.0.1:43827/capture';
+const CAPTURE_TARGET = {
+  matchPrefix: 'https://codex-for.me/web/api/v1/users/summary',
+  bridgeURL: 'http://127.0.0.1:43827/capture'
+};
 
-let lastAuthorization = '';
+const TARGET_URLS = [`${CAPTURE_TARGET.matchPrefix}*`];
+const lastCaptureKeys = new Map();
 
 chrome.webRequest.onBeforeSendHeaders.addListener(
   async (details) => {
@@ -10,14 +13,19 @@ chrome.webRequest.onBeforeSendHeaders.addListener(
     );
 
     const authorization = header && typeof header.value === 'string' ? header.value.trim() : '';
-    if (!authorization || authorization === lastAuthorization) {
+    if (!authorization || !details.url.startsWith(CAPTURE_TARGET.matchPrefix)) {
       return;
     }
 
-    lastAuthorization = authorization;
+    const captureKey = `${details.url}::${authorization}`;
+    if (lastCaptureKeys.get(CAPTURE_TARGET.bridgeURL) === captureKey) {
+      return;
+    }
+
+    lastCaptureKeys.set(CAPTURE_TARGET.bridgeURL, captureKey);
 
     try {
-      await fetch(BRIDGE_URL, {
+      await fetch(CAPTURE_TARGET.bridgeURL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -34,7 +42,7 @@ chrome.webRequest.onBeforeSendHeaders.addListener(
     }
   },
   {
-    urls: [SUMMARY_URL]
+    urls: TARGET_URLS
   },
   ['requestHeaders', 'extraHeaders']
 );

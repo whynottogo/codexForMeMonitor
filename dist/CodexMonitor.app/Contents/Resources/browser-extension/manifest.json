@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Codex Monitor Bridge",
-  "version": "0.1.0",
-  "description": "Capture Codex authorization header from summary requests and forward it to the local Codex Monitor app.",
+  "name": "Monitor Usage Bridge",
+  "version": "0.2.0",
+  "description": "Capture authorization headers from Codex usage requests and forward them to the local monitor app.",
   "permissions": [
     "webRequest"
   ],
