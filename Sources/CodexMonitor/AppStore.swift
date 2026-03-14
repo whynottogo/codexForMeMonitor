@@ -367,6 +367,7 @@ final class AppStore: NSObject, ObservableObject {
         browserCaptureServer = BrowserCaptureServer(
             onAuthorizationCaptured: { [weak self] payload in
                 guard let self else { return }
+                guard self.matchesCaptureRequest(payload.requestURL, expected: self.summaryURL) else { return }
                 let trimmedToken = payload.authorization.trimmed
                 guard !trimmedToken.isEmpty else { return }
                 self.authorizationDraft = trimmedToken
@@ -383,6 +384,16 @@ final class AppStore: NSObject, ObservableObject {
             }
         )
         browserCaptureServer?.start()
+    }
+
+    private func matchesCaptureRequest(_ requestURL: String?, expected: URL) -> Bool {
+        guard let requestURL,
+              let capturedURL = URL(string: requestURL) else {
+            return false
+        }
+        return capturedURL.scheme == expected.scheme
+            && capturedURL.host == expected.host
+            && capturedURL.path == expected.path
     }
 
     private func restartPolling() {
